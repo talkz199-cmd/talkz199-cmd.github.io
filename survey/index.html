@@ -8,18 +8,22 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#3a4326;--deep:#262d18;--line:#66724a;--ink:#fbfcf3;--soft:#d5dcbc;--lcd:#dce7a9;--lcdink:#1c2410;--hot:#ff7a2b;--hotink:#231000}
+/* זית = שאלה, בהיר = תשובה, כתום = הפעולה הבאה */
+:root{color-scheme:light;--field:#2f3a1e;--tile:#435130;--fieldink:#fff;--fieldsoft:#d3dcbb;--sheet:#f4f6ec;--card:#fff;--ink:#1b2210;--soft:#535d40;--line:#8b9673;--hot:#ff7a2b;--hotink:#231000;--r:16px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
-button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+body{margin:0;background:var(--field);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;transition:background-color .15s,opacity .15s}button:active{opacity:.72}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.field :focus-visible{outline-color:#fff}
 [hidden]{display:none!important}
-.app{max-width:560px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:16px}
-.btn{min-height:60px;border:2px solid var(--line);border-radius:14px;background:var(--deep);padding:10px 16px;font-weight:700;font-size:19px}
+.app{max-width:560px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.field{color:var(--fieldink);padding:12px 16px 20px}.field.hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.sheet{background:var(--sheet);border-radius:26px 26px 0 0;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.btn{min-height:58px;border:2px solid var(--line);border-radius:var(--r);background:var(--card);padding:10px 16px;font-weight:700;font-size:19px}
 .btn.hot{background:var(--hot);border-color:var(--hot);color:var(--hotink)}
-.link{background:none;border:0;min-height:44px;padding:4px 8px;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
-.demo{background:var(--lcd);color:var(--lcdink);text-align:center;font-weight:700;padding:6px 12px}
+.link{background:none;border:0;min-height:48px;padding:4px 10px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.demo{background:var(--hot);color:var(--hotink);text-align:center;font-weight:700;font-size:15px;padding:5px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -27,17 +31,17 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:ma
 <div class="demo" id="demo" hidden>מצב ניסיון: שום תשובה לא נשלחת לסקר</div>
 
 <style>
-#start{gap:16px;text-align:center;justify-content:center}
-.radio{display:block;width:min(66vw,260px);height:auto;max-height:46vh;margin:0 auto}
+.radio{display:block;width:min(58vw,230px);height:auto;max-height:38vh;margin:0 auto}
 .radio .wave{opacity:0}.talk .wave{animation:wave 1s infinite}.talk .w2{animation-delay:.25s}
 .radio .mouth{transform-box:fill-box;transform-origin:center;transform:scaleY(.25)}
 .talk .mouth{animation:mouth .28s infinite alternate}
 .radio .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
 @keyframes wave{40%{opacity:1}100%{opacity:0}}@keyframes mouth{to{transform:scaleY(1)}}@keyframes blink{95%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
-#start h1{font-size:clamp(32px,9vw,44px)}#start p{margin:0;font-size:19px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .btn{min-height:84px;font-size:21px}
+#start h1{font-size:clamp(34px,10vw,46px)}#start p{margin:0;font-size:20px;color:var(--fieldsoft)}#start .sheet p{color:var(--ink);font-size:16px;text-align:center}#start .sheet p:empty{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#start .two .btn{min-height:92px;font-size:20px;display:grid;justify-items:center;align-content:center;gap:6px}
 </style>
 <main class="app" id="start">
+  <div class="field hero">
   <svg class="radio" id="mascot" viewBox="0 0 260 300" role="img" aria-label="מכשיר קשר חייכן">
     <rect x="176" y="4" width="16" height="96" rx="8" fill="#1a2010"/><circle cx="184" cy="12" r="11" fill="#ff7a2b"/>
     <g fill="none" stroke="#ff7a2b" stroke-width="6" stroke-linecap="round"><path class="wave" d="M208 0q12 14 0 28"/><path class="wave w2" d="M224-6q22 20 0 42"/><path class="wave" d="M160 0q-12 14 0 28"/><path class="wave w2" d="M144-6q-22 20 0 42"/></g>
@@ -50,86 +54,94 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:ma
   </svg>
   <h1>סקר משוב – אימון הקמה</h1>
   <p>2 דקות, אנונימי, בקול או בלחיצה</p>
-  <div class="two"><button class="btn" id="goVoice">עונים בקול</button><button class="btn" id="goTap">עונים בלחיצה</button></div>
+  </div><div class="sheet">
+  <div class="two"><button class="btn" id="goVoice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>עונים בקול</button><button class="btn" id="goTap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V5a2 2 0 0 1 4 0v6l5 1.2a2 2 0 0 1 1.5 2.3L18.500 21H11l-5-6a1.800 1.800 0 0 1 3-2z"/></svg>עונים בלחיצה</button></div>
   <button class="btn hot" id="resume" hidden></button>
   <p id="startMsg" role="status"></p>
-  <div><button class="link" id="goIntro">איך זה עובד? הסבר קולי קצר</button></div>
+  <button class="link" id="goIntro">איך זה עובד? הסבר קולי קצר</button></div>
 </main>
 
 <style>
-#intro{gap:18px;text-align:center;justify-content:center}
 #introCap{font-size:clamp(25px,7vw,34px);min-height:4.6em;display:grid;place-content:center}
 .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.nums>*{min-height:68px;border-radius:14px;border:2px solid var(--line);background:var(--deep);font:400 30px/1 "Secular One",Arial,sans-serif;display:grid;place-content:center;padding:0}
+.nums>*{min-height:72px;border-radius:var(--r);border:2px solid var(--line);background:var(--card);color:var(--ink);font:400 31px/1 "Secular One",Arial,sans-serif;display:grid;place-content:center;padding:0}
 .nums .on,.opts .on{background:var(--hot);border-color:var(--hot);color:var(--hotink)}
-.bar{height:8px;background:var(--deep);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--hot);transition:width .3s}
+.bar{height:6px;background:var(--tile);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--hot);border-radius:3px;transition:width .3s}
 #introShow{min-height:72px}
-.lcdline{background:var(--lcd);color:var(--lcdink);border-radius:12px;padding:16px;font-size:24px;font-weight:700}
+.lcdline{background:var(--card);color:var(--ink);border-radius:var(--r);padding:16px;font-size:24px;font-weight:700}
 </style>
 <main class="app" id="intro" hidden>
+  <div class="field hero">
   <div id="introFace"></div>
   <div class="big" id="introCap" aria-live="polite"></div>
   <div id="introShow"></div>
-  <div class="bar"><i id="introBar"></i></div>
-  <button class="btn" id="introEnd">דלג</button>
+  <div class="bar"><i id="introBar"></i></div></div>
+  <div class="sheet"><button class="btn" id="introEnd">דלג</button></div>
 </main>
 
 <style>
-#ask{gap:14px;padding-bottom:0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
-.meta{display:flex;justify-content:space-between;gap:8px;color:var(--soft);font-size:15px;flex-wrap:wrap}
-#qTitle{font-size:clamp(26px,7.4vw,36px)}
-#qPart{margin:0;color:var(--soft)}
-.topics{display:flex;flex-wrap:wrap;gap:8px}.topics span{background:var(--soft);color:var(--lcdink);border-radius:8px;padding:6px 11px;font-weight:600;font-size:16px}
-.topics b{flex-basis:100%;font-size:15px;margin-top:2px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px}
+.top button{background:none;border:0;min-height:48px;padding:0;display:flex;align-items:center;gap:4px;font-weight:600;font-size:16px;white-space:nowrap;color:var(--fieldsoft)}#swap{justify-self:end}#qCount{font-weight:700;white-space:nowrap}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--fieldsoft);font-size:14px;margin:4px 0 14px}
+#qPart{margin:0 0 4px;color:var(--fieldsoft);font-size:15px}
+#qTitle{font-size:clamp(26px,7.400vw,34px)}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}.topics:empty{display:none}
+.topics span{background:var(--tile);border-radius:10px;min-height:46px;padding:5px 4px;display:grid;place-content:center;text-align:center;font-weight:600;font-size:15px;line-height:1.15}
+.topics.low span{min-height:38px;padding-block:2px}.topics b{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--fieldsoft);margin-top:4px}.topics b:first-child{margin-top:0}
+#ask .sheet{flex:1;padding-bottom:0}
+#qAnswer,.field .q{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.on{background:var(--hot)!important;border-color:var(--hot)!important;color:var(--hotink)!important}
 .ends{display:flex;justify-content:space-between;color:var(--soft);font-size:15px;margin-top:6px}
-.opts{display:grid;gap:10px}.opts .btn{font-size:23px;min-height:68px}
-details{border-top:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}details p{margin:0 0 12px}
-textarea{width:100%;min-height:120px;border-radius:12px;border:2px solid var(--line);background:var(--deep);padding:12px;font-size:19px;resize:vertical}
-.acts{display:grid;gap:10px}.acts .two .btn{min-height:56px;font-size:17px}
-#dock{margin:auto -16px 0;padding:14px 16px 18px;background:var(--deep);position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center}
-#lcd{background:var(--lcd);color:var(--lcdink);border-radius:12px;padding:10px 14px;min-height:92px}
-#lcdState{font-size:15px;font-weight:600}
-#lcdText{font-size:26px;font-weight:700;line-height:1.2;max-height:4.8em;overflow:auto;overflow-wrap:anywhere}
-#mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--hot);color:var(--hotink);display:grid;place-content:center}
-#mic svg{width:38px;height:38px}#dock.live #mic{animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #ff7a2bcc}100%{box-shadow:0 0 0 20px #ff7a2b00}}
-#note{background:var(--lcd);color:var(--lcdink);border-radius:12px;padding:12px 14px;margin:0}
+.opts{display:grid;gap:10px}.opts .btn{font-size:23px;min-height:72px}
+details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--fieldsoft);text-decoration:underline;text-underline-offset:4px;font-size:16px}details p{margin:0;font-size:16px}
+#ask textarea{display:block;width:100%;min-height:74px;height:74px;border-radius:var(--r);border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:21px;font-weight:600;line-height:1.35;resize:none}
+#ask textarea::placeholder{color:var(--soft);font-weight:400;font-size:18px;opacity:1}
+.acts{display:grid;gap:10px}.acts .two .btn{min-height:52px;font-size:17px;padding:6px}
+#dock{margin:auto -16px 0;padding:12px 16px 16px;background:var(--card);border-top:1px solid #d3d9c3;position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:14px;align-items:center}
+#lcdState{font-size:16px;font-weight:600;color:var(--soft);line-height:1.3}
+#lcdText{font-size:28px;font-weight:700;line-height:1.2;max-height:3.600em;overflow:auto;overflow-wrap:anywhere}#dock.text #lcdText{display:none}
+#mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--field);color:#fff;display:grid;place-content:center}#mic .ic{width:34px;height:34px}
+#dock.live #mic{background:var(--hot);color:var(--hotink);animation:pulse 1.300s infinite}#dock.live #lcdState{color:var(--ink)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff7a2b99}100%{box-shadow:0 0 0 18px #ff7a2b00}}
+#note{background:#fff;color:var(--ink);border:2px solid var(--hot);border-radius:var(--r);padding:12px 14px;margin:0;font-size:16px}
 </style>
 <main class="app" id="ask" hidden>
-  <div>
-    <div class="top"><button class="link" id="back">הקודמת</button><span id="qCount"></span><button class="link" id="swap"></button></div>
+  <div class="field">
+    <div class="top"><button id="back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span id="backT"></span></button><span id="qCount"></span><button id="swap"></button></div>
     <div class="bar" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100"><i id="qBar"></i></div>
     <div class="meta"><span id="qPct"></span><span id="qCheer"></span><span id="qLeft"></span></div>
+    <div class="q" id="qBox"><p id="qPart"></p>
+    <h2 id="qTitle" tabindex="-1"></h2>
+    <div class="topics" id="qTopics"></div>
+    <details id="qMore"><summary>מה בדיוק נכלל בשאלה?</summary><p id="qDesc"></p></details></div>
   </div>
-  <p id="note" role="alert" hidden></p>
-  <p id="qPart"></p>
-  <h2 id="qTitle" tabindex="-1"></h2>
-  <div class="topics" id="qTopics"></div>
-  <div id="qAnswer"></div>
-  <details id="qMore"><summary>מה בדיוק נכלל בשאלה?</summary><p id="qDesc"></p></details>
-  <div id="dock">
-    <div id="lcd"><div id="lcdState" role="status"></div><div id="lcdText"></div></div>
-    <button id="mic" aria-label="דבר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
+  <div class="sheet">
+    <p id="note" role="alert" hidden></p>
+    <div id="qAnswer"></div>
+    <div id="dock">
+      <div><div id="lcdState" role="status"></div><div id="lcdText"></div></div>
+      <button id="mic" aria-label="דבר"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
   </div>
 </main>
 
 <style>
-#sum{gap:14px;padding-bottom:0}#sum h2{font-size:34px}#sum p{margin:0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;min-height:48px}
-.row b{font:400 23px/1 "Secular One",Arial,sans-serif;color:var(--lcd)}.row em{grid-column:1/-1;font-style:normal;color:var(--soft);overflow-wrap:anywhere}
-.send{position:sticky;bottom:0;background:var(--deep);margin:auto -16px 0;padding:14px 16px 18px;display:grid;gap:8px;text-align:center}
-.send .btn{width:100%;min-height:72px;font-size:25px;display:grid;place-content:center;text-decoration:none}
-.send .btn:disabled{opacity:.6}
-#done{gap:18px;text-align:center;justify-content:center}#done h2{font-size:42px}#done p{margin:0;font-size:19px}
-#payload{text-align:start;background:var(--deep);padding:12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Assistant,Arial,sans-serif;margin:0}
+#sum h2{font-size:34px}#sum .field p{margin:4px 0 0;color:var(--fieldsoft)}#sum .sheet{flex:1;padding:8px 16px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid #d3d9c3;padding:10px 0;min-height:52px;font-weight:600}
+.row b{font:400 20px/1 "Secular One",Arial,sans-serif;background:var(--field);color:#fff;border-radius:10px;padding:8px 12px;min-width:42px;text-align:center}.row b.no{background:none;color:var(--soft);padding-inline:0;font-size:16px}
+.row em{grid-column:1/-1;font-style:normal;font-weight:400;color:var(--soft);overflow-wrap:anywhere}
+.send{position:sticky;bottom:0;background:var(--card);border-top:1px solid #d3d9c3;margin:auto -16px 0;padding:12px 16px 16px;display:grid;gap:6px;text-align:center}
+.send span:empty{display:none}.send .btn{width:100%;min-height:68px;font-size:25px;display:grid;place-content:center;text-decoration:none}
+.send .btn:disabled{opacity:.5;cursor:default}
+#done h2{font-size:44px}#done p{margin:0;font-size:19px;color:var(--fieldsoft)}
+#payload{text-align:start;background:var(--sheet);color:var(--ink);padding:14px;border-radius:var(--r);white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Assistant,Arial,sans-serif;margin:0}
 </style>
 <main class="app" id="sum" hidden>
-  <h2>זה מה שמילאנו</h2><p>לחיצה על שורה פותחת אותה לתיקון.</p>
+  <div class="field"><h2>זה מה שמילאנו</h2><p>לחיצה על שורה פותחת אותה לתיקון.</p></div><div class="sheet">
   <div id="rows"></div>
-  <div class="send"><span id="sendMsg" role="status"></span><button class="btn hot" id="send">שלח</button><a class="btn hot" id="sendLink" target="_blank" rel="noopener" hidden>לשליחה בטופס Google</a><button class="link" id="linkDone" hidden>שלחתי, מחק את הטיוטה</button></div>
+  <div class="send"><span id="sendMsg" role="status"></span><button class="btn hot" id="send">שלח</button><a class="btn hot" id="sendLink" target="_blank" rel="noopener" hidden>לשליחה בטופס Google</a><button class="link" id="linkDone" hidden>שלחתי, מחק את הטיוטה</button></div></div>
 </main>
-<main class="app" id="done" hidden><div id="doneFace"></div><h2 id="doneT"></h2><p id="doneP"></p><pre id="payload" hidden></pre></main>
+<main class="app" id="done" hidden><div class="field hero"><div id="doneFace"></div><h2 id="doneT"></h2><p id="doneP"></p><pre id="payload" hidden></pre></div></main>
 
 <script>
 {
@@ -174,8 +186,16 @@ const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d&&d.a&
 /* ---------- הבנת התשובה ---------- */
 const clean=s=>String(s).replace(/[\u0591-\u05C7]/g,'').replace(/["'״׳]/g,'').replace(/[!?;:]/g,' ').replace(/[.,](?!\d)/g,' ').replace(/\s+/g,' ').trim();
 const WORD={'אפס':0,'אחת':1,'אחד':1,'שתיים':2,'שתים':2,'שניים':2,'שנים':2,'שני':2,'שתי':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5,'שש':6,'שישה':6,'שבע':7,'שבעה':7,'שמונה':8,'תשע':9,'תשעה':9,'עשר':10,'עשרה':10,'עשרים':20,'מאה':100};
+for(const [n,l] of Object.entries({1:'one וואן',2:'two טו',3:'three',4:'four פור',5:'five פייב'})) for(const w of l.split(' ')) WORD[w]=+n;
+// טעויות תמלול של מילה בודדת: near נרשם מיד, far דורש אישור
+const MIS=(o)=>Object.fromEntries(Object.entries(o).flatMap(([n,l])=>l.split(' ').map(w=>[w,+n])));
+const NEAR=MIS({1:'אחתת אכת עחת אחט',2:'שתיימ שטיים שתאים סתיים שתייים',3:'שלוס שלש שלושש שאלוש',4:'ארבה ערבע ערבה ארבעע ארבא ארבעה ארבח',5:'חמס חמשש חומש כמש המש חמץ'});
+const FAR=MIS({1:'אחות אחרת החת אחי',2:'שמיים שתייה שתיה שניה שנייה',3:'שלום שלוט שלו שלוח',4:'הרבה ארוע ארבעים',5:'חמישים גמש חמוש חמישי'});
 function parseRate(raw){
   let s=clean(raw); if(!s) return {no:'none'};
+  // הד של ההקראה, שעה במקום מספר, וספרה שהוכפלה (44)
+  s=s.replace(/(^| )(מ?(אחת|אחד|1|ל?1) ?(עד|-|–) ?ה?(חמש|5)|1-5)(?= |$)/g,' ').replace(/(^| )איזה ציון(?= |$)/g,' ').replace(/(^| )([1-5]) 00(?= |$)/g,'$1$2').replace(/(^| )([1-5])\2+(?= |$)/g,'$1$2').replace(/(^| )(שתי|2) ים(?= |$)/g,'$1שתיים').trim();
+  if(!s) return {no:'none'};
   if(/^(מצוין|מצויין)$/.test(s)) return {v:5};
   if(/^נמוך מאוד$/.test(s)) return {v:1};
   s=s.replace(/(\d)\s*\/\s*5(?!\d)/g,'$1').replace(/ מתוך ה?(חמש|חמישה|5)(?= |$)/g,'').replace(/אף אחד/g,'');
@@ -186,12 +206,29 @@ function parseRate(raw){
     if(d){f.add(parseFloat(d[1].replace(',','.')));continue}
     if(w in WORD) f.add(WORD[w]); else if(/^[ובהל]/.test(w)&&w.slice(1) in WORD) f.add(WORD[w.slice(1)]);
   }
-  if(!f.size) return {no:'none'};
+  if(!f.size){
+    const w=s.split(' '); if(w.length>3) return {no:'none'};
+    const hit=M=>{const h=new Set(w.filter(x=>x in M).map(x=>M[x]));return h.size===1?[...h][0]:0};
+    const n=hit(NEAR); if(n) return {v:n}; const m=hit(FAR); return m?{no:'maybe',m}:{no:'none'};
+  }
   if(f.size>1) return {no:[...f].every(n=>n>=1&&n<=5)?'many':'range'};
   const v=[...f][0]; return Number.isInteger(v)&&v>=1&&v<=5?{v}:{no:'range'};
 }
+// תשובה ברורה שאפשר לקבל מיד, גם באמצע ההקראה. SP = איזה חלק מוקרא עכשיו
+let SP='', loop=-1, BARGE=true;
+const bad=(q,s)=>q.y==='rate'&&SP==='A'&&['range','many'].includes(parseRate(s).no);
+function sure(q,raw){
+  if(q.y==='text') return END.test(raw)?{end:1}:null;
+  if(SP==='B'||guess) return null;
+  const s=clean(raw);
+  if(!q.r&&/(^| )(דלג|תדלג)$/.test(s)) return {skip:1};
+  if(q.y==='rate'){const p=parseRate(s.replace(/(^| )מאחת( עד)?$/,''));return p.v?p:null}
+  const v=parsePick(q,s.replace(/(^| )(טל )?(כץ )?או רובין/,' ').replace(/(^| )(לוחם )?(מפקד )?או מנהלה/,' ')); return v?{v}:null;
+}
 function parsePick(q,raw){const s=clean(raw),h=q.o.filter((_,i)=>q.m[i].test(s));return h.length===1?h[0]:null}
 const isSkip=s=>/^(דלג|תדלג|דילוג|לדלג|הבא|הבאה|אין|לא|אין הערות|אין לי|אין לי הערות|אין לי מה להוסיף|בלי הערות|דלג אין הערות)$/.test(clean(s));
+// מילת סיום לתשובה פתוחה: "סיימתי" (וגם "סוף הקלטה"), רק כשהיא בסוף המשפט
+const END=/(?:^|[\s.,!?])(?:ו?סיימתי|סימתי|סיימתי להקליט|סוף הקלטה)[\s.,!?]*$/;
 const isBack=s=>/^(אחורה|חזור|חזור אחורה|הקודמת|תחזור)$/.test(clean(s));
 const isAgain=s=>/^(שוב|עוד פעם|תחזור על השאלה|חזור על השאלה|מה השאלה)$/.test(clean(s));
 
@@ -212,10 +249,10 @@ function say(text){
 }
 
 /* ---------- הקשבה ---------- */
-let rec=null, silent=0;
-function hush(){turn++; if(synth) synth.cancel(); if(rec){const r=rec;rec=null;r.dead=true;try{r.abort()}catch{}} $('dock').classList.remove('live')}
+let rec=null, silent=0, misses=0, last='', guess=0;
+function hush(){turn++; SP=''; if(synth) synth.cancel(); if(rec){const r=rec;rec=null;r.dead=true;try{r.abort()}catch{}} $('dock').classList.remove('live')}
 const lcd=(st,tx)=>{$('lcdState').textContent=st; if(tx!==undefined){$('lcdText').textContent=tx;$('lcdText').scrollTop=1e5}};
-function hear(q,onText){
+function hear(q,onText,onLive){
   // מחזיר {alts,err}; הטקסט החי מגיע ל-onText
   return new Promise(res=>{
     const r=new SR(); rec=r; let txt='',alts=[],err='',over=false,quiet;
@@ -223,12 +260,15 @@ function hear(q,onText){
     const finish=()=>{if(over)return;over=true;clearTimeout(quiet);clearTimeout(cap);if(rec===r)rec=null;res(r.dead?{dead:1}:{alts:[txt,...alts].filter(Boolean),err})};
     r.finish=()=>{try{r.stop()}catch{} setTimeout(finish,1500)};
     const cap=setTimeout(()=>r.finish(),long?60000:15000);
+    const tick=()=>{if(over)return; if(sure(q,txt)){finish();try{r.abort()}catch{}} else if(SP&&!bad(q,txt)) quiet=setTimeout(tick,250); else r.finish()};
+    r.onaudiostart=r.onstart=()=>{if(!r.dead&&!over) onLive()};
     r.onresult=e=>{
+      if(r.dead||over) return;
       let done='',live=''; alts=[];
       for(const x of e.results){const t=x[0].transcript.trim();
         if(x.isFinal){done=t.startsWith(done)?t:(done+' '+t).trim(); for(let j=1;j<x.length;j++) alts.push(x[j].transcript)} else live+=' '+t}
-      txt=live.trim().startsWith(done)&&done?live.trim():(done+live).trim(); if(!r.dead) onText(txt);
-      clearTimeout(quiet); if(txt) quiet=setTimeout(()=>r.finish(),long?2600:1200);
+      const now=live.trim().startsWith(done)&&done?live.trim():(done+live).trim(); if(now) txt=now; onText(txt);
+      clearTimeout(quiet); if(txt) quiet=setTimeout(tick,sure(q,txt)?(long?350:600):long?4000:1300);
     };
     r.onerror=e=>{err=e.error}; r.onend=finish;
     try{r.start()}catch(e){err='start';finish()}
@@ -250,18 +290,20 @@ const left=()=>{const s=Q.slice(S.i).reduce((n,q)=>n+(q.y==='text'?8:6),0);retur
 const CHEER={2:'פתחת חזק',5:'יופי, ממשיכים',9:'חצי מאחוריך',13:'עוד קצת',16:'ישורת אחרונה',17:'שאלה אחרונה'};
 function draw(){
   const q=Q[S.i], v=S.a[q.k], voice=S.mode==='voice', pct=Math.round(S.i/N*100);
-  $('note').hidden=true; $('dock').hidden=!voice; $('swap').textContent=voice?'עבור ללחיצה':'עבור לקול';
-  $('back').style.visibility=S.i||fromSum?'visible':'hidden'; $('back').textContent=fromSum?'לסיכום':'הקודמת';
+  $('note').hidden=true; $('dock').hidden=!voice; $('swap').textContent=voice?'ללחיצה':'לקול'; $('swap').setAttribute('aria-label',voice?'עבור ללחיצה':'עבור לקול'); $('dock').classList.toggle('text',q.y==='text'); $('qTopics').classList.toggle('low',q.y==='text');
+  for(const x of ['qBox','qAnswer']){const e=$(x);e.style.animation='none';void e.offsetWidth;e.style.animation=''}
+  $('back').style.visibility=S.i||fromSum?'visible':'hidden'; $('backT').textContent=fromSum?'לסיכום':'הקודמת';
   $('qCount').textContent=`שאלה ${S.i+1} מתוך ${N}`; $('qBar').style.width=pct+'%'; $('qBar').parentNode.setAttribute('aria-valuenow',pct);
   $('qPct').textContent=pct+'%'; $('qCheer').textContent=CHEER[S.i]||''; $('qLeft').textContent=left();
   $('qPart').textContent=P[q.p]; $('qTitle').textContent=q.t;
-  $('qTopics').innerHTML=(q.g||[]).map(x=>x[0]==='#'?`<b>${x.slice(1)}</b>`:`<span>${x}</span>`).join('');
+  const g=q.g||(q.y==='text'&&Q[S.i-1].g)||[];
+  $('qTopics').innerHTML=g.map(x=>x[0]==='#'?`<b>${x.slice(1)}</b>`:`<span>${x}</span>`).join('');
   $('qMore').hidden=!q.d; $('qMore').open=false; $('qDesc').textContent=q.d||'';
   const skip=fromSum?'השאר ריק':q.y==='text'?'דלג — אין הערות':'דלג';
   let h='';
-  if(q.y==='rate') h=`<div class="nums">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${v==n?'on':''}" aria-pressed="${v==n}">${n}</button>`).join('')}</div><div class="ends"><span>1 נמוך מאוד</span><span>5 מצוין</span></div>`+(q.r?'':`<button class="btn" data-skip style="width:100%;margin-top:8px;min-height:52px">${skip}</button>`);
+  if(q.y==='rate') h=`<div class="nums">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${v==n?'on':''}" aria-pressed="${v==n}">${n}</button>`).join('')}</div><div class="ends"><span>1 נמוך מאוד</span><span>5 מצוין</span></div>`+(q.r?'':`<button class="link" data-skip style="display:block;margin:6px auto 0">${skip}</button>`);
   if(q.y==='pick') h=`<div class="opts">${q.o.map(o=>`<button class="btn ${v===o?'on':''}" aria-pressed="${v===o}" data-v="${o}">${o}</button>`).join('')}</div>`;
-  if(q.y==='text') h=`<div class="acts"><button class="btn" data-skip>${skip}</button><textarea id="txt" maxlength="500" aria-label="${esc(q.t)}" placeholder="${voice?'מה שתגיד ייכתב כאן, ואפשר לתקן':'משפט קצר מספיק'}">${esc(v||'')}</textarea>${voice?'<div class="two"><button class="btn" data-more>הוסף עוד בקול</button><button class="btn" data-redo>הקלט מחדש</button></div>':''}<button class="btn hot" data-save>שמור והמשך</button></div>`;
+  if(q.y==='text') h=`<div class="acts"><textarea id="txt" maxlength="500" aria-label="${esc(q.t)}" placeholder="${voice?'מה שתגיד ייכתב כאן':'משפט קצר מספיק'}">${esc(v||'')}</textarea><button class="btn hot" data-save>שמור והמשך</button><div class="${voice?'two':''}">${voice?'<button class="btn" data-redo>הקלט מחדש</button>':''}<button class="btn" data-skip style="width:100%">${skip}</button></div></div>`;;
   $('qAnswer').innerHTML=h; lcd('',''); scrollTo(0,0);
 }
 let busy=false;
@@ -270,46 +312,63 @@ async function answer(v,pre){
   const q=Q[S.i]; S.a[q.k]=v; save();
   if(v&&q.y!=='text') for(const b of $('qAnswer').querySelectorAll('[data-v]')){const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   if(S.mode==='voice'&&q.y!=='text'&&v) lcd('נרשם',String(v));
-  await wait(v&&q.y!=='text'?(S.mode==='voice'?700:220):0); busy=false;
+  await wait(v&&q.y!=='text'?(S.mode==='voice'?450:220):0); busy=false;
   if(fromSum||S.i===N-1) return summary();
   S.i++; save(); draw(); if(S.mode==='voice') ask(pre||'');
 }
 function goBack(){hush(); if(fromSum) return summary(); if(S.i){S.i--;save();draw();if(S.mode==='voice') ask('')}}
-function spoken(q){
+function spoken(q){ // [שאלה, המשך שיש בו מספרים או אפשרויות]
   const t=q.s||q.t;
-  if(q.y==='pick') return `${t} ${q.o.slice(0,-1).join(', ')}, או ${q.o.at(-1)}?`;
-  if(q.y==='rate') return S.i===2?`${t}. תן מספר מאחת עד חמש. אחת זה נמוך מאוד, חמש זה מצוין.`:`${t}. כמה, מאחת עד חמש?`;
-  return S.i===3?`${t}. אמור משפט קצר, או אמור דלג.`:`${t}. משפט קצר, או דלג.`;
+  if(q.y==='pick') return [t,`${q.o.slice(0,-1).join(', ')}, או ${q.o.at(-1)}?`];
+  if(q.y==='rate') return S.i===2?[`${t}. תן ציון מספרי.`,'אחת זה נמוך מאוד, חמש זה מצוין.']:[`${t}. איזה ציון?`];
+  return [S.i===3?`${t}. אמור משפט קצר, ובסוף אמור: סיימתי. אין הערות? אמור דלג.`:t];
 }
 async function ask(pre){
-  hush(); silent=0; const me=turn,q=Q[S.i]; $('mic').setAttribute('aria-label','דלג על ההקראה ודבר');
-  lcd(canSay()?'שואל…':'קרא וענה בקול',''); await say((pre?pre+'. ':'')+spoken(q)); if(me===turn) listen();
+  hush(); silent=0; misses=0; last=''; guess=0; const me=turn,q=Q[S.i],[A,B]=spoken(q); $('mic').setAttribute('aria-label','דלג על ההקראה ודבר');
+  lcd(canSay()?'שואל…':'קרא וענה בקול',''); if(pre){await say(pre); if(me!==turn) return}
+  if(!BARGE||q.y==='text'||!canSay()){await say(B?A+' '+B:A); if(me===turn) listen(q.y==='text'); return}
+  lcd('שואל… אפשר לענות כבר עכשיו',''); SP='A'; const t0=Date.now();
+  setTimeout(()=>{if(me===turn&&loop!==me) listen(false,true)},250);
+  const ok=await say(A); if(me!==turn) return;
+  if(ok&&A.length>12&&Date.now()-t0<A.length*28){BARGE=false;return ask('')} // המיקרופון קטע את ההקראה במכשיר הזה
+  if(B){SP='B'; await say(B); if(me!==turn) return}
+  SP=''; if(loop!==me) return listen(); lcd('דבר עכשיו, אני מקשיב…',$('lcdText').textContent);
 }
-async function retry(msg,heard){hush();const me=turn; lcd(msg,heard); await say(msg); if(me===turn) listen()}
-async function listen(add){
-  hush(); const me=turn,q=Q[S.i], base=add&&$('txt')?$('txt').value.trim():'';
-  await wait(120); if(me!==turn) return;
-  $('dock').classList.add('live'); $('mic').setAttribute('aria-label','סיימתי לדבר'); lcd('מקשיב… כותב את דבריך','');
-  const out=await hear(q,t=>lcd('מקשיב… כותב את דבריך',t));
+async function retry(msg,heard,g=0){hush();guess=g;const me=turn; last=heard; if(++misses===2) msg+='. אפשר גם ללחוץ'; lcd(msg,'שמעתי: '+heard); await say(msg); if(me===turn) listen()}
+async function listen(add,keep){
+  if(!keep) hush(); const me=loop=turn,q=Q[S.i], base=add&&$('txt')?$('txt').value.trim():'';
+  if(!keep) lcd('רגע, פותח מיקרופון…',base); await wait(keep?60:350); if(me!==turn) return;
+  $('mic').setAttribute('aria-label','סיימתי לדבר');
+  const out=await hear(q,t=>{if(q.y==='text'){$('txt').value=(base?base+' ':'')+t;$('txt').scrollTop=1e5} if(!SP||sure(q,t)) lcd(q.y==='text'?'כותב… לסיום אמור ״סיימתי״':'מקשיב… כותב את דבריך',(base?base+' ':'')+t)},()=>{if($('dock').classList.contains('live'))return;$('dock').classList.add('live');if(SP)return;if(q.y==='text')return lcd('מקשיב… לסיום אמור ״סיימתי״',base);lcd(last?`דבר עכשיו (קודם שמעתי: ${last})`:'דבר עכשיו, אני מקשיב…','')});
   if(out.dead||me!==turn) return; $('dock').classList.remove('live'); $('mic').setAttribute('aria-label','דבר');
   if(out.err in WHY&&out.err!=='none') return toTap(out.err);
   const heard=out.alts[0]||'';
-  if(!heard){ if(++silent<2) return listen(add); return lcd('לא שמעתי. לחץ על המיקרופון ודבר, או ענה בלחיצה','') }
+  const now=q.y==='text'?null:sure(q,heard); if(now) return now.skip?answer(''):answer(now.v,q.y==='rate'?NAMES[now.v]:now.v);
+  if(SP&&!bad(q,heard)) return listen(add,true);
+  if(keep&&(q.y==='pick'||['none'].includes(parseRate(heard).no))) return listen(add); // רק הד של ההקראה
+  if(q.y==='text'){
+    const end=END.test(heard), t=heard.replace(END,'').trim();
+    if(!end&&isSkip(t)) return answer(base);
+    const full=(base&&t?base+' ':base)+t; $('txt').value=full.slice(0,500); S.a[q.k]=$('txt').value; save();
+    if(end) return answer($('txt').value.trim());
+    if(!t&&++silent>=2){loop=-1; return lcd(full?'נשמר מה שאמרת. ״שמור והמשך״ או המיקרופון להמשך':'לא שמעתי. לחץ על המיקרופון ודבר, או דלג',full)}
+    if(t) silent=0; return listen(true); // הפסקה באמצע לא סוגרת, ממשיכים עד מילת הסיום
+  }
+  if(!heard){ if(++silent<2) return listen(add); loop=-1; return lcd('לא שמעתי. לחץ על המיקרופון ודבר, או ענה בלחיצה','') }
   silent=0;
   if(isAgain(heard)) return ask('');
   if(isBack(heard)) return goBack();
-  if(q.y==='text'){
-    if(!base&&isSkip(heard)) return answer('');
-    $('txt').value=(base?base+' ':'')+heard; S.a[q.k]=$('txt').value.slice(0,500); save();
-    return lcd('כתבתי. בדוק ולחץ ״שמור והמשך״',heard);
-  }
   if(q.y==='pick'){
     for(const a of out.alts){const p=parsePick(q,a);if(p) return answer(p,p)}
     return retry('לא זיהיתי. אמור '+q.o.join(' או '),heard);
   }
+  if(guess){const g=guess;guess=0;
+    if(/^(כן|נכון|בדיוק|יס|אישור|מאשר|בטח|כן נכון)$/.test(clean(heard))) return answer(g,NAMES[g]);
+    if(/^(לא|לא נכון|טעות)$/.test(clean(heard))) return retry('אז איזה ציון',heard)}
   if(!q.r&&isSkip(heard)) return answer('');
   const first=parseRate(heard); if(first.v) return answer(first.v,NAMES[first.v]);
   if(first.no==='none') for(const a of out.alts.slice(1)){const p=parseRate(a);if(p.v) return answer(p.v,NAMES[p.v])}
+  if(first.no==='maybe'){const m=first.m;await retry(`התכוונת ל${NAMES[m]}? אמור כן, או את המספר`,heard,m);return}
   retry(first.no==='many'?'שמעתי כמה מספרים. אמור רק אחד':first.no==='range'?'צריך מספר שלם, מאחת עד חמש':'לא שמעתי מספר. אמור מספר מאחת עד חמש',heard);
 }
 
@@ -333,7 +392,7 @@ if(old&&(old.i>0||Object.keys(old.a).length)){const b=$('resume');b.hidden=false
   b.onclick=()=>{S=old;if(S.i>=N) return summary();S.mode==='voice'?startVoice():startTap()}}
 $('back').onclick=goBack;
 $('swap').onclick=()=>S.mode==='voice'?toTap():startVoice();
-$('mic').onclick=()=>{if(rec&&rec.finish) return rec.finish(); listen()};
+$('mic').onclick=()=>{const t=Q[S.i].y==='text';if(!t&&rec&&rec.finish&&!SP) return rec.finish();if(t&&rec){const v=$('lcdText').textContent.replace(END,'').trim();hush();loop=-1;$('txt').value=v.slice(0,500);S.a[Q[S.i].k]=$('txt').value;save();return lcd('עצרתי. בדוק ולחץ ״שמור והמשך״',v)}silent=0;listen(t)};
 $('qAnswer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=Q[S.i];
   if(b.dataset.v){const v=q.y==='rate'?+b.dataset.v:b.dataset.v;answer(v,q.y==='rate'?NAMES[v]:v)}
   else if('skip' in b.dataset) answer('');
@@ -345,12 +404,12 @@ $('qAnswer').addEventListener('focusin',e=>{if(e.target.id==='txt'&&S.mode==='vo
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('ask').hidden&&S.mode==='voice'){hush();lcd('עצרנו. לחץ על המיקרופון כדי להמשיך','')}});
 
 /* ---------- הסבר ---------- */
-const INTRO=[['היי! אני אשאל אותך שאלות קצרות על האימון.',''],['אפשר לענות בקול או בלחיצה, איך שנוח לך.',''],['בדירוג אומרים מספר מאחת עד חמש. למשל: ארבע.','n'],['בהערות אומרים משפט קצר. למשל: האוכל היה מלך.','t'],['הכול אנונימי, ולוקח שתי דקות.',''],['בסוף תראה סיכום, ותלחץ שלח.','s']];
+const INTRO=[['היי! אני אשאל אותך שאלות קצרות על האימון.',''],['אפשר לענות בקול או בלחיצה, איך שנוח לך.',''],['בדירוג אומרים מספר מאחת עד חמש. למשל: ארבע.','n'],['בהערות אומרים משפט קצר, ובסוף אומרים: סיימתי.','t'],['הכול אנונימי, ולוקח שתי דקות.',''],['בסוף תראה סיכום, ותלחץ שלח.','s']];
 $('goIntro').onclick=async()=>{
   hush(); const me=turn; show('intro');
   for(let i=0;i<INTRO.length;i++){
     const [t,k]=INTRO[i], f=face('introFace',true); $('introCap').textContent=t; $('introBar').style.width=(i+1)/INTRO.length*100+'%';
-    $('introShow').innerHTML=k==='n'?`<div class="nums">${[1,2,3,4,5].map(n=>`<span class="${n===4?'on':''}">${n}</span>`).join('')}</div>`:k==='t'?'<div class="lcdline">האוכל היה מלך</div>':k==='s'?'<div class="btn hot">שלח</div>':'';
+    $('introShow').innerHTML=k==='n'?`<div class="nums">${[1,2,3,4,5].map(n=>`<span class="${n===4?'on':''}">${n}</span>`).join('')}</div>`:k==='t'?'<div class="lcdline">האוכל היה מלך… סיימתי</div>':k==='s'?'<div class="btn hot">שלח</div>':'';
     const t0=Date.now(), ok=await say(t); if(me!==turn) return;
     if(!ok) await wait(Math.max(0,1200+t.length*65-(Date.now()-t0))); f.classList.remove('talk'); await wait(350); if(me!==turn) return;
   }
@@ -364,7 +423,7 @@ function summary(){
   hush(); fromSum=false; S.i=N; save(); show('sum');
   $('rows').innerHTML=Q.map((q,i)=>{const v=S.a[q.k],has=v!==undefined&&v!=='';
     if(q.y==='text') return `<button class="row" data-i="${i}"><span>${esc(q.t)}</span><em>${has?esc(v):'אין הערות'}</em></button>`;
-    return `<button class="row" data-i="${i}"><span>${esc(q.t)}</span><b>${has?esc(v):q.r?'חסר':'דולג'}</b></button>`}).join('');
+    return `<button class="row" data-i="${i}"><span>${esc(q.t)}</span><b class="${has?'':'no'}">${has?esc(v):q.r?'חסר':'דולג'}</b></button>`}).join('');
   const miss=Q.findIndex(q=>q.r&&!S.a[q.k]); $('send').disabled=miss>=0; $('sendMsg').textContent=miss>=0?`חסרה תשובה בשאלה ${miss+1}`:'';
   const link=!HOSTED&&!DEMO&&miss<0; $('send').hidden=link; $('sendLink').hidden=!link; $('linkDone').hidden=true;
   if(link){$('sendLink').href=FORM+'viewform?usp=pp_url&'+new URLSearchParams(fields());$('sendMsg').textContent='הטופס ייפתח מלא. נשאר ללחוץ שם ״שליחה״.'}
@@ -382,7 +441,7 @@ $('send').onclick=async()=>{
 };
 $('sendLink').onclick=()=>{$('linkDone').hidden=false};
 $('linkDone').onclick=()=>finish('תודה!','הטיוטה נמחקה מהטלפון. אפשר לסגור.');
-window.__t={parseRate,parsePick,Q};
+window.__t={sure,parseRate,parsePick,Q};
 }
 </script>
 </body>

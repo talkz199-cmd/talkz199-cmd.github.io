@@ -50,7 +50,7 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:ma
   <div class="two"><button class="btn" id="goVoice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>עונים בקול</button><button class="btn" id="goTap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V5a2 2 0 0 1 4 0v6l5 1.2a2 2 0 0 1 1.5 2.3L18.500 21H11l-5-6a1.800 1.800 0 0 1 3-2z"/></svg>עונים בלחיצה</button></div>
   <button class="btn hot" id="resume" hidden></button>
   <p id="startMsg" role="status"></p>
-  <button class="link" id="goIntro">איך זה עובד? הסבר קולי קצר</button><p class="who">בלי שם. התשובות של צק״פ טל כץ מגיעות גם ישירות לטל.</p></div>
+  <button class="link" id="goIntro">איך זה עובד? הסבר קולי קצר</button><p class="who">בלי שם. התשובות של צק״פ טל כץ מגיעות גם ישירות לטל. אם עונים בקול, ההקלטה נשלחת ל-Google לתמלול ולא נשמרת אצלנו.</p></div>
 </main>
 
 <style>
@@ -264,6 +264,11 @@ const canSay=()=>!!Object.keys(VO()).length||!!synth&&(!voices.length||voices.so
 const VO=()=>window.VOICE||{}, player=new Audio();
 const release=()=>{if(IOS){try{player.pause();player.removeAttribute('src');player.load()}catch{}}};
 function playClip(src){
+  if(MIC) return new Promise(async res=>{ // אותו מנוע שמע של המיקרופון, בלי מעבר מצבים
+    try{if(MIC.ctx.state!=='running')await MIC.ctx.resume(); const b=await MIC.ctx.decodeAudioData(Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)).buffer), n=MIC.ctx.createBufferSource(); n.buffer=b; n.connect(MIC.ctx.destination);
+      let d=false; const e=()=>{if(d)return;d=true;clearTimeout(t);stopClip=null;res(true)}, t=setTimeout(e,b.duration*1000+1500); n.onended=e; stopClip=()=>{e();try{n.stop()}catch{}}; n.start();
+    }catch(x){log('clip err',x.name);res(false)}
+  });
   return new Promise(res=>{
     let done=false; const end=ok=>{if(done)return;done=true;clearTimeout(t);player.onended=player.onerror=player.onpause=null;stopClip=null;release();res(ok)};
     const t=setTimeout(()=>{end(false);player.pause()},15000);
@@ -298,7 +303,51 @@ let rec=null, silent=0, misses=0, last='', guess=0;
 function hush(){turn++; SP=''; if(stopClip) stopClip(); if(synth) synth.cancel(); if(rec){const r=rec;rec=null;r.dead=true;try{r.abort()}catch{}} $('dock').classList.remove('live','wait')}
 const lab=()=>{const t=$('txt'),b=$('qAnswer').querySelector('[data-save]');if(!t||!b)return;const has=!!t.value.trim();b.textContent=has?'שמור והמשך':fromSum?'השאר ריק':'דלג — אין הערות';const d=$('qAnswer').querySelector('[data-redo]');if(d)d.hidden=!has};
 const lcd=(st,tx)=>{{const c=$('dock').classList;$('talk').textContent=c.contains('live')?'מקשיב… דבר עכשיו':c.contains('wait')?'לחץ כאן ודבר':'לחץ כאן כדי לענות מיד'} lab();$('lcdState').textContent=st; if(tx!==undefined){$('lcdText').textContent=tx;$('lcdText').scrollTop=1e5}};
+const STT='https://ezvbhrqrjnipagdwrpet.supabase.co/functions/v1/survey-stt', LINK=(location.hash.match(/k=([\w-]{22})/)||[])[1];
+const canSrv=()=>!!(LINK&&navigator.mediaDevices?.getUserMedia&&window.AudioWorkletNode);
+let MIC=null; const srv=()=>!!MIC;
+async function openMic(){ // נקרא מתוך לחיצה; אותו זרם משמש לכל הסקר
+  if(MIC&&MIC.track.readyState==='live'){await MIC.ctx.resume();return}
+  const ctx=new (window.AudioContext||window.webkitAudioContext)(); ctx.resume();
+  try{if(navigator.audioSession) navigator.audioSession.type='play-and-record'}catch{}
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const code='registerProcessor("cap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0][0];if(c)for(const v of c){this.b[this.n++]=v;if(this.n===2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})';
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+  const src=ctx.createMediaStreamSource(stream), node=new AudioWorkletNode(ctx,'cap'), mute=ctx.createGain(); mute.gain.value=0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
+  const track=stream.getAudioTracks()[0]; MIC={ctx,node,track,src,floor:.004,on:null}; node.port.onmessage=e=>MIC.on&&MIC.on(e.data);
+  track.onended=()=>log('track ended'); track.onmute=()=>log('track mute'); track.onunmute=()=>log('track unmute'); ctx.onstatechange=()=>log('ctx',ctx.state); await ctx.resume(); log('mic open',ctx.sampleRate,ctx.state);
+}
+function closeMic(){if(MIC){MIC.track.stop();MIC.ctx.close().catch(()=>{});MIC=null}}
+function wav(frames,rate){ // מונו 16kHz
+  const n=frames.length*2048, k=rate/16000, m=Math.floor(n/k), b=new DataView(new ArrayBuffer(44+m*2)), at=i=>frames[i>>11][i&2047], w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');b.setUint32(4,36+m*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,m*2,true);
+  for(let i=0;i<m;i++){const a=Math.floor(i*k),z=Math.min(n,Math.max(a+1,Math.floor((i+1)*k)));let s=0;for(let j=a;j<z;j++)s+=at(j);b.setInt16(44+i*2,Math.max(-1,Math.min(1,s/(z-a)))*32767,true)}
+  return b.buffer;
+}
+async function transcribe(q,frames,ctl){
+  const t=Date.now(), r=await fetch(STT+'?t='+q.y,{method:'POST',headers:{'Content-Type':'audio/wav','x-survey-link':LINK},body:wav(frames,MIC.ctx.sampleRate),signal:ctl.signal});
+  const x=await r.text(); log('stt',r.status,(Date.now()-t)+'ms',x.slice(0,160)); if(!r.ok) throw new Error(x); return tidy(JSON.parse(x).text||'');
+}
+function hearSrv(q,onText,onLive){
+  return new Promise(res=>{
+    const long=q.y==='text', ms=2048/MIC.ctx.sampleRate*1000, ctl=new AbortController(), t0=Date.now(); let pre=[],buf=[],run=0,quiet=0,on=false,live=false,done=false,peak=0;
+    const r=rec={dead:false,finish:()=>stop(),abort:()=>{end({dead:1});ctl.abort()}};
+    const end=o=>{if(done)return;done=true;clearInterval(dog);if(MIC)MIC.on=null;if(rec===r)rec=null;res(r.dead?{dead:1}:o)};
+    const stop=async()=>{ if(done||!MIC) return; clearInterval(dog); MIC.on=null; log('rec stop',buf.length?Math.round(buf.length*ms)+'ms':'empty','peak',peak.toFixed(3));
+      if(!on||buf.length*ms<180) return end({alts:[],err:''});
+      $('dock').classList.remove('live'); lcd('מתמלל…'); $('talk').textContent='מתמלל…'; const guard=setTimeout(()=>ctl.abort(),20000);
+      try{const x=await transcribe(q,buf,ctl);clearTimeout(guard);if(done||r.dead)return end({dead:1});if(x)onText(x);end({alts:x?[x]:[],err:''})}catch(e){clearTimeout(guard);log('stt fail',e.name,String(e.message).slice(0,60));end({alts:[],err:'stt'})}
+    };
+    let last=Date.now(); const dog=setInterval(()=>{const now=Date.now();if(now-last>2500){log('no frames',MIC&&MIC.ctx.state);clearInterval(dog);end({alts:[],err:'mic-lost'})}else if(!on&&now-t0>9000) stop()},400);
+    MIC.on=f=>{ last=Date.now(); let s=0;for(const v of f)s+=v*v; const rms=Math.sqrt(s/f.length); peak=Math.max(peak,rms); if(!live){live=true;log('rec q'+(S.i+1));onLive()}
+      const thr=Math.max(.009,MIC.floor*3); if(rms<MIC.floor*1.5||!on) MIC.floor=Math.min(.03,rms<MIC.floor?rms*.3+MIC.floor*.7:MIC.floor*1.01);
+      if(!on){pre.push(f);if(pre.length>10)pre.shift();run=rms>thr?run+1:0;if(run>=3){on=true;buf=pre;quiet=0;log('voice',rms.toFixed(3),'thr',thr.toFixed(3));$('talk').textContent='שומע אותך…'}return}
+      buf.push(f); quiet=rms>thr*.7?0:quiet+ms; if(quiet>(long?2300:750)||buf.length*ms>(long?60000:9000)) stop();
+    };
+  });
+}
 function hear(q,onText,onLive){
+  if(srv()) return hearSrv(q,onText,onLive);
   // מחזיר {alts,err}; הטקסט החי מגיע ל-onText
   return new Promise(res=>{
     const r=new SR(); rec=r; let txt='',alts=[],err='',over=false,quiet;
@@ -331,8 +380,10 @@ const WHY={
  'audio-capture':'לא נמצא מיקרופון פנוי. סגור שיחה או אפליקציה שמשתמשת בו ונסה שוב. בינתיים ממשיכים בלחיצה, שום תשובה לא אבדה.',
  'network':'זיהוי הדיבור צריך אינטרנט והחיבור נפל. ממשיכים בלחיצה, שום תשובה לא אבדה. אפשר לחזור לקול בכפתור למעלה.',
  'language-not-supported':'הדפדפן הזה לא מזהה עברית. פתח את הקישור ב-Chrome או ב-Safari. בינתיים ממשיכים בלחיצה.',
+ stt:'שירות התמלול לא זמין כרגע. ממשיכים בלחיצה, שום תשובה לא אבדה. אפשר לנסות שוב קול בכפתור למעלה.',
+ 'mic-lost':'המיקרופון התנתק. ממשיכים בלחיצה, שום תשובה לא אבדה. אפשר לחזור לקול בכפתור למעלה.',
  none:'הדפדפן הזה לא תומך בזיהוי דיבור. פתח את הקישור ב-Chrome או ב-Safari כדי לענות בקול. בינתיים אפשר לענות בלחיצה, ובהערות יש מיקרופון במקלדת של הטלפון.'};
-function toTap(why){hush();S.mode='tap';save();show('ask');draw();if(why){$('note').textContent=WHY[why]||WHY['service-not-allowed'];$('note').hidden=false;scrollTo(0,0)}}
+function toTap(why){hush();closeMic();S.mode='tap';save();show('ask');draw();if(why){$('note').textContent=WHY[why]||WHY['service-not-allowed'];$('note').hidden=false;scrollTo(0,0)}}
 
 /* ---------- מסכים ---------- */
 const show=id=>{for(const m of document.querySelectorAll('main')) m.hidden=m.id!==id; scrollTo(0,0)};
@@ -394,16 +445,17 @@ function waitTap(msg){ log('wait tap'); // באייפון המיקרופון נ�
   lcd(msg||(has?'כתבתי. לחץ להמשך, או שלח':'לחץ על הכפתור וענה'));
 }
 async function listen(add,keep,tapped){
-  if(IOS&&!tapped&&(autoFail>=2||silent)){hush();return waitTap(silent?'לא שמעתי. לחץ על הכפתור ודבר':'')}
+  if(IOS&&!srv()&&!tapped&&(autoFail>=2||silent)){hush();return waitTap(silent?'לא שמעתי. לחץ על הכפתור ודבר':'')}
   if(!keep){hush();prompt=''} const me=loop=turn,q=Q[S.i], base=add&&$('txt')?$('txt').value.trim():'';
-  if(!keep) lcd('רגע, פותח מיקרופון…',base); if(!tapped){await wait(keep?60:IOS?450:200); if(me!==turn) return} // בלחיצה פותחים מיד, אחרת iOS מאבד את ההרשאה
+  if(!keep) lcd('רגע, פותח מיקרופון…',base); if(!tapped){await wait(srv()?60:keep?60:IOS?450:200); if(me!==turn) return} // בלחיצה פותחים מיד, אחרת iOS מאבד את ההרשאה
   $('mic').setAttribute('aria-label','סיימתי לדבר');
   const out=await hear(q,t=>{t=q.y==='text'?own(t):t; if(q.y==='text'){ if(!t) return;
     if(SP){if(t.split(/\s+/).length<3&&!isSkip(t)&&!END.test(t)) return; talk=me; SP=''; if(stopClip) stopClip(); if(synth) synth.cancel()}
     $('txt').value=(base?base+' ':'')+t;$('txt').scrollTop=1e5} if(!SP||sure(q,t)) lcd(q.y==='text'?'כותב… לסיום אמור ״סיימתי״':'מקשיב… כותב את דבריך',(base?base+' ':'')+t)},()=>{if($('dock').classList.contains('live'))return;$('dock').classList.add('live');if(SP)return;if(q.y==='text')return lcd('מקשיב… לסיום אמור ״סיימתי״',base);lcd(last?`דבר עכשיו (קודם שמעתי: ${last})`:'דבר עכשיו, אני מקשיב…','')});
   if(out.dead||me!==turn) return; $('dock').classList.remove('live'); $('mic').setAttribute('aria-label','דבר');
   if(out.err in WHY&&out.err!=='none'&&!out.alts.length){ // תקלה רגעית: מנסים שוב לפני שעוברים ללחיצה
-    if(IOS){ if(!tapped){autoFail=2;return waitTap()} if(++errs<2) return waitTap('המיקרופון לא נפתח. לחץ שוב'); errs=0; return toTap(out.err) }
+    if(out.err==='stt'||out.err==='mic-lost'){ if(++errs<2) return listen(add); errs=0; return toTap(out.err) }
+    if(IOS&&!srv()){ if(!tapped){autoFail=2;return waitTap()} if(++errs<2) return waitTap('המיקרופון לא נפתח. לחץ שוב'); errs=0; return toTap(out.err) }
     if(++errs<3){await wait(500);if(me!==turn)return;return listen(add)}
     if(errs===3){loop=-1;return lcd('המיקרופון נסגר. לחץ עליו כדי להמשיך','')}
     errs=0; return toTap(out.err);
@@ -416,15 +468,15 @@ async function listen(add,keep,tapped){
   if(SP&&!bad(q,heard)&&q.y!=='text') return listen(add,true);
   if(keep&&q.y!=='text'&&(q.y==='pick'||['none'].includes(parseRate(heard).no))) return listen(add); // רק הד של ההקראה
   if(q.y==='text'){
-    const end=END.test(heard), t=heard.replace(END,'').trim();
+    const end=END.test(heard), t=heard.replace(END,'').replace(/[\s,]+$/,'').trim();
     if(!end&&isSkip(t)) return answer(base);
     const full=(base&&t?base+' ':base)+t; $('txt').value=full.slice(0,500); S.a[q.k]=$('txt').value; save();
     if(end) return answer($('txt').value.trim());
     if(!t&&++silent>=2){loop=-1; return lcd(full?'נשמר מה שאמרת. ״שמור והמשך״ או המיקרופון להמשך':'לא שמעתי. לחץ על המיקרופון ודבר, או דלג',full)}
     if(t) silent=0; return listen(true); // הפסקה באמצע לא סוגרת, ממשיכים עד מילת הסיום
   }
-  if(IOS&&!tapped) autoFail=heard?0:autoFail+1;
-  if(!heard){ if(++silent<(IOS?2:3)) return listen(add); loop=-1; return lcd('לא שמעתי. לחץ על המיקרופון ודבר, או ענה בלחיצה','') }
+  if(IOS&&!srv()&&!tapped) autoFail=heard?0:autoFail+1;
+  if(!heard){ if(++silent<(IOS&&!srv()?2:3)) return listen(add); loop=-1; $('dock').classList.add('wait'); return lcd('לא שמעתי. לחץ על המיקרופון ודבר, או ענה בלחיצה','') }
   silent=0;
   if(isAgain(heard)) return ask('');
   if(isBack(heard)) return goBack();
@@ -445,6 +497,9 @@ async function listen(add,keep,tapped){
 /* ---------- כניסה ---------- */
 const forwardAll=()=>{};
 function startVoice(){
+  if(canSrv()){ const me0=turn; hush(); S.mode='voice'; save(); const me=turn; $('startMsg').textContent='אשר שימוש במיקרופון…';
+    openMic().then(()=>{if(me!==turn)return;$('startMsg').textContent='';show('ask');draw();forwardAll();ask('')}).catch(e=>{log('mic fail',e.name,e.message);closeMic();$('startMsg').textContent='';toTap(e.name==='NotFoundError'||e.name==='NotReadableError'?'audio-capture':'not-allowed')});
+    return }
   if(!SR) return toTap('none');
   hush(); S.mode='voice'; save(); const me=turn;
   player.src=SILENT; player.play().catch(()=>{}); // פותח שמע ב-iOS מתוך הלחיצה
@@ -507,7 +562,7 @@ function summary(){
   if(S.mode==='voice'&&miss<0) say('סיימנו. עבור על התשובות, ולחץ שלח.');
 }
 $('rows').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;hush();S.i=+b.dataset.i;fromSum=true;show('ask');draw();if(S.mode==='voice') ask('')};
-function finish(t,p){hush();wipe();S={i:0,mode:'tap',a:{}};face('doneFace',false);$('doneT').textContent=t;$('doneP').textContent=p;show('done')}
+function finish(t,p){hush();closeMic();wipe();S={i:0,mode:'tap',a:{}};face('doneFace',false);$('doneT').textContent=t;$('doneP').textContent=p;show('done')}
 $('send').onclick=async()=>{
   if($('send').disabled) return; hush(); $('send').disabled=true; $('sendMsg').textContent='שולח…';
   if(DEMO){$('payload').hidden=false;$('payload').textContent=fields().map(([k,v])=>Q.find(q=>'entry.'+q.k===k).t+': '+v).join('\n');return finish('הניסיון הושלם','כלום לא נשלח. אלה התשובות שהיו נשלחות:')}

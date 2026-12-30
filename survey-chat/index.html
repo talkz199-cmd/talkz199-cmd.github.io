@@ -205,8 +205,8 @@ async function stickers(done){
 }
 const $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LIVE=false; // נעול עד אישור: true פותח שליחה אמיתית לסקר
-const DEMO=!LIVE||location.hash==='#demo';
+const LIVE=true; // השליחה לסקר פתוחה. לניסיון בלי שליחה: ‎?demo=1
+const DEMO=!LIVE||/[?&]demo=1/.test(location.search);
 // בתוך Claude הרשת חסומה, ולכן השליחה עוברת דרך הטופס המקורי כשהוא כבר מלא
 const HOSTED=!('claude' in window)&&!/claude/i.test(location.hostname);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, synth=window.speechSynthesis;
@@ -277,7 +277,7 @@ function sure(q,raw){
   const v=parsePick(q,s.replace(/(^| )(טל )?(כץ )?או רובין/,' ').replace(/(^| )(לוחם )?(מפקד )?או מנהלה/,' ')); return v?{v}:null;
 }
 function parsePick(q,raw){const s=clean(raw),h=q.o.filter((_,i)=>q.m[i].test(s));return h.length===1?h[0]:null}
-const isSkip=s=>/^(דלג|תדלג|דילוג|לדלג|הבא|הבאה|אין|לא|אין הערות|אין לי|אין לי הערות|אין לי מה להוסיף|בלי הערות|דלג אין הערות)$/.test(clean(s));
+const isSkip=s=>/^(?:(?:דלג|תדלג|דילוג|לדלג)(?: |$))+$/.test(clean(s))||/^(דלג|תדלג|דילוג|לדלג|הבא|הבאה|אין|לא|אין הערות|אין לי|אין לי הערות|אין לי מה להוסיף|בלי הערות|דלג אין הערות)$/.test(clean(s));
 // מילת סיום לתשובה פתוחה: "סיימתי" (וגם "סוף הקלטה"), רק כשהיא בסוף המשפט
 const END=/(?:^|[\s.,!?])(?:זהו[\s,]*)?[וש]?(?:סיימתי|סימתי|סיימתי להקליט|סיימנו|סיימת|סוף הקלטה|סוף)(?:[\s.,!?]*(?:תודה|זהו))?[\s.,!?]*$/;
 const isBack=s=>/^(אחורה|חזור|חזור אחורה|הקודמת|תחזור)$/.test(clean(s));

@@ -28,7 +28,7 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:ma
 </style>
 </head>
 <body>
-<div class="demo" id="demo" hidden>מצב ניסיון: שום תשובה לא נשלחת לסקר</div>
+<div class="demo" id="demo" hidden>גרסת בדיקה: שום תשובה לא נשלחת לסקר</div>
 
 <style>
 .wavy{display:block;width:min(84vw,340px);height:auto;margin:0 auto}
@@ -136,6 +136,7 @@ const FORM='https://docs.google.com/forms/d/e/1FAIpQLScO8ZC6M3DBjSlIx4rdYrOwF19b
 const P=['חלק א׳: פרטים כלליים','חלק ב׳: לוגיסטיקה, הדרכה ועזרי אימון','חלק ג׳: תכני האימון'];
 // k = מספר השדה בטופס, t = נוסח מקורי, d = תיאור מקורי, r = חובה, g = ריבועי נושאים
 // עותק פרטי: רק תשובות של צק״פ טל כץ, והעמוד אומר את זה לחייל לפני התחלה ולפני שליחה
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const COPY='https://ezvbhrqrjnipagdwrpet.supabase.co/functions/v1/survey-copy';
 const mine=()=>S.a[149518455]==='טל כץ';
 const Q=[
@@ -160,7 +161,8 @@ const Q=[
 const N=Q.length, KEY='hakama-survey-draft-v1', NAMES=['','אחת','שתיים','שלוש','ארבע','חמש'];
 const $=i=>document.getElementById(i), wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const DEMO=location.hash==='#demo';
+const LIVE=false; // נעול עד אישור: true פותח שליחה אמיתית לסקר
+const DEMO=!LIVE||location.hash==='#demo';
 // בתוך Claude הרשת חסומה, ולכן השליחה עוברת דרך הטופס המקורי כשהוא כבר מלא
 const HOSTED=!('claude' in window)&&!/claude/i.test(location.hostname);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, synth=window.speechSynthesis;
@@ -226,14 +228,28 @@ const isAgain=s=>/^(שוב|עוד פעם|תחזור על השאלה|חזור ע�
 let turn=0, voices=[];
 const getV=()=>{voices=synth?synth.getVoices():[]}; if(synth){getV();synth.addEventListener?.('voiceschanged',getV)}
 const best=()=>voices.filter(v=>/^(he|iw)/i.test(v.lang)).sort((a,b)=>q0(b)-q0(a))[0], q0=v=>/premium|enhanced|natural|neural|משופר|פרימיום/i.test(v.name+v.voiceURI)?2:/google|online/i.test(v.name)?1:0;
-const canSay=()=>!!synth&&(!voices.length||voices.some(v=>/^(he|iw)/i.test(v.lang)));
-function say(text){
+const canSay=()=>!!Object.keys(VO()).length||!!synth&&(!voices.length||voices.some(v=>/^(he|iw)/i.test(v.lang)));
+const VO=()=>window.VOICE||{}, player=new Audio();
+function playClip(src){
+  return new Promise(res=>{
+    let done=false; const end=ok=>{if(done)return;done=true;clearTimeout(t);player.onended=player.onerror=null;stopClip=null;res(ok)};
+    const t=setTimeout(()=>{player.pause();end(false)},15000);
+    stopClip=()=>{player.pause();end(true)}; player.onended=()=>end(true); player.onerror=()=>end(false);
+    player.src=src; player.play().catch(()=>end(false));
+  });
+}
+let stopClip=null;
+async function say(text){
+  const c=VO()[text]; if(c){const me=turn; if(await playClip(c)) return true; if(me!==turn) return false}
+  return speakPhone(text);
+}
+function speakPhone(text){
   if(!canSay()) return Promise.resolve(false);
   return new Promise(res=>{
     const u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1;
     const v=best(); if(v) u.voice=v;
     let started=false, end=ok=>{clearTimeout(a);clearTimeout(b);res(ok)};
-    u.onstart=()=>{started=true}; u.onend=()=>end(true); u.onerror=()=>end(false); say.keep=u;
+    u.onstart=()=>{started=true}; u.onend=()=>end(true); u.onerror=()=>end(false); speakPhone.keep=u;
     const a=setTimeout(()=>{if(!started){synth.cancel();end(false)}},3500), b=setTimeout(()=>{synth.cancel();end(started)},4000+text.length*130);
     synth.cancel(); synth.resume(); synth.speak(u);
   });
@@ -241,7 +257,7 @@ function say(text){
 
 /* ---------- הקשבה ---------- */
 let rec=null, silent=0, misses=0, last='', guess=0;
-function hush(){turn++; SP=''; if(synth) synth.cancel(); if(rec){const r=rec;rec=null;r.dead=true;try{r.abort()}catch{}} $('dock').classList.remove('live')}
+function hush(){turn++; SP=''; if(stopClip) stopClip(); if(synth) synth.cancel(); if(rec){const r=rec;rec=null;r.dead=true;try{r.abort()}catch{}} $('dock').classList.remove('live')}
 const lab=()=>{const t=$('txt'),b=$('qAnswer').querySelector('[data-save]');if(!t||!b)return;const has=!!t.value.trim();b.textContent=has?'שמור והמשך':fromSum?'השאר ריק':'דלג — אין הערות';const d=$('qAnswer').querySelector('[data-redo]');if(d)d.hidden=!has};
 const lcd=(st,tx)=>{lab();$('lcdState').textContent=st; if(tx!==undefined){$('lcdText').textContent=tx;$('lcdText').scrollTop=1e5}};
 function hear(q,onText,onLive){
@@ -319,7 +335,7 @@ function spoken(q){ // [שאלה, המשך שיש בו מספרים או אפש�
 async function ask(pre){
   hush(); silent=0; misses=0; last=''; guess=0; const me=turn,q=Q[S.i],[A,B]=spoken(q); $('mic').setAttribute('aria-label','דלג על ההקראה ודבר');
   lcd(canSay()?'שואל…':'קרא וענה בקול',''); if(pre){await say(pre); if(me!==turn) return}
-  if(!BARGE||q.y==='text'||!canSay()){await say(B?A+' '+B:A); if(me===turn) listen(q.y==='text'); return}
+  if(!BARGE||q.y==='text'||!canSay()){await say(A); if(B&&me===turn) await say(B); if(me===turn) listen(q.y==='text'); return}
   lcd('שואל… אפשר לענות כבר עכשיו',''); SP='A'; const t0=Date.now();
   setTimeout(()=>{if(me===turn&&loop!==me) listen(false,true)},250);
   const ok=await say(A); if(me!==turn) return;
@@ -327,7 +343,7 @@ async function ask(pre){
   if(B){SP='B'; await say(B); if(me!==turn) return}
   SP=''; if(loop!==me) return listen(); lcd('דבר עכשיו, אני מקשיב…',$('lcdText').textContent);
 }
-async function retry(msg,heard,g=0){hush();guess=g;const me=turn; last=heard; if(++misses===2) msg+='. אפשר גם ללחוץ'; lcd(msg,'שמעתי: '+heard); await say(msg); if(me===turn) listen()}
+async function retry(msg,heard,g=0){hush();guess=g;const me=turn; last=heard; lcd(msg+(++misses===2?'. אפשר גם ללחוץ':''),'שמעתי: '+heard); await say(msg); if(me===turn) listen()}
 async function listen(add,keep){
   if(!keep) hush(); const me=loop=turn,q=Q[S.i], base=add&&$('txt')?$('txt').value.trim():'';
   if(!keep) lcd('רגע, פותח מיקרופון…',base); await wait(keep?60:350); if(me!==turn) return;
@@ -369,6 +385,7 @@ async function listen(add,keep){
 function startVoice(){
   if(!SR) return toTap('none');
   hush(); S.mode='voice'; save(); const me=turn;
+  player.src=SILENT; player.play().catch(()=>{}); // פותח שמע ב-iOS מתוך הלחיצה
   if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)} // פותח שמע ב-iOS מתוך הלחיצה
   $('startMsg').textContent='אשר שימוש במיקרופון…';
   const r=new SR(); r.lang='he-IL'; let bad='',go=false;
@@ -440,7 +457,7 @@ $('send').onclick=async()=>{
 async function copyToTal(body){for(let i=0;i<3;i++){try{const x=await fetch(COPY,{method:'POST',headers:{'Content-Type':'text/plain'},body,keepalive:true});if(x.ok||x.status<500)return}catch{} await wait(1500*(i+1))}}
 $('sendLink').onclick=()=>{$('linkDone').hidden=false};
 $('linkDone').onclick=()=>finish('תודה!','הטיוטה נמחקה מהטלפון. אפשר לסגור.');
-window.__t={sure,parseRate,parsePick,Q};
+window.__t={spoken:i=>{const o=S.i;S.i=i;const x=spoken(Q[i]);S.i=o;return x},NAMES,INTRO,sure,parseRate,parsePick,Q};
 }
 </script>
 </body>

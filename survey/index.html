@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>סקר קולי – אימון הקמה</title>
-<meta name="claude:search" content="סקר משוב קולי בעברית על אימון הקמה. העמוד מקריא 18 שאלות, מאזין לתשובות, ממלא דירוגים והערות ומציג סיכום לפני שליחה לטופס Google. אפשר לענות גם בלחיצה. עיצוב של מכשיר קשר בצבעי זית וכתום.">
+<meta name="claude:search" content="סקר משוב קולי בעברית על אימון הקמה. העמוד מקריא 18 שאלות, מאזין לתשובות, ממלא דירוגים והערות ומציג סיכום לפני שליחה לטופס Google. אפשר לענות גם בלחיצה. עיצוב לבן ונקי עם גל קול כחול.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
 <style>
-/* זית = שאלה, בהיר = תשובה, כתום = הפעולה הבאה */
-:root{color-scheme:light;--field:#2f3a1e;--tile:#435130;--fieldink:#fff;--fieldsoft:#d3dcbb;--sheet:#f4f6ec;--card:#fff;--ink:#1b2210;--soft:#535d40;--line:#8b9673;--hot:#ff7a2b;--hotink:#231000;--r:16px}
+/* לבן, כחול אחד לפעולה הבאה, אדום רק כשהמיקרופון מקשיב */
+:root{color-scheme:light;--bg:#fff;--tile:#edf1ff;--ink:#0c1230;--soft:#565f7d;--line:#8790b3;--hair:#e1e5f3;--hot:#2346ff;--hotink:#fff;--rec:#e0194b;--r:18px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--field);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,.big{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:Rubik,Arial,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0;text-wrap:balance}
 button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;transition:background-color .15s,opacity .15s}button:active{opacity:.72}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.field :focus-visible{outline-color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 .app{max-width:560px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-.field{color:var(--fieldink);padding:12px 16px 20px}.field.hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
-.sheet{background:var(--sheet);border-radius:26px 26px 0 0;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
-.btn{min-height:58px;border:2px solid var(--line);border-radius:var(--r);background:var(--card);padding:10px 16px;font-weight:700;font-size:19px}
+.field{padding:8px 16px 12px}.field.hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.sheet{padding:8px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.btn{min-height:58px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--bg);padding:10px 16px;font-weight:700;font-size:19px}
 .btn.hot{background:var(--hot);border-color:var(--hot);color:var(--hotink)}
 .link{background:none;border:0;min-height:48px;padding:4px 10px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
 .ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.demo{background:var(--hot);color:var(--hotink);text-align:center;font-weight:700;font-size:15px;padding:5px 12px}
+.demo{background:var(--tile);color:var(--hot);text-align:center;font-weight:700;font-size:15px;padding:5px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,27 +31,15 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:ma
 <div class="demo" id="demo" hidden>מצב ניסיון: שום תשובה לא נשלחת לסקר</div>
 
 <style>
-.radio{display:block;width:min(58vw,230px);height:auto;max-height:38vh;margin:0 auto}
-.radio .wave{opacity:0}.talk .wave{animation:wave 1s infinite}.talk .w2{animation-delay:.25s}
-.radio .mouth{transform-box:fill-box;transform-origin:center;transform:scaleY(.25)}
-.talk .mouth{animation:mouth .28s infinite alternate}
-.radio .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
-@keyframes wave{40%{opacity:1}100%{opacity:0}}@keyframes mouth{to{transform:scaleY(1)}}@keyframes blink{95%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
-#start h1{font-size:clamp(34px,10vw,46px)}#start p{margin:0;font-size:20px;color:var(--fieldsoft)}#start .sheet p{color:var(--ink);font-size:16px;text-align:center}#start .sheet p:empty{display:none}
+.wavy{display:block;width:min(84vw,340px);height:auto;margin:0 auto}
+.wavy .b{transform-box:fill-box;transform-origin:center;transform:scaleY(.55);transition:transform .3s}#start .wavy .b{animation:wv 1.8s infinite alternate ease-in-out}.wavy.talk .b{animation:wv .5s infinite alternate ease-in-out}
+@keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+#start h1{font-size:clamp(34px,10vw,46px)}#start p{margin:0;font-size:20px;color:var(--soft)}#start .sheet p{color:var(--ink);font-size:16px;text-align:center}#start .sheet p:empty{display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#start .two .btn{min-height:92px;font-size:20px;display:grid;justify-items:center;align-content:center;gap:6px}
 </style>
 <main class="app" id="start">
   <div class="field hero">
-  <svg class="radio" id="mascot" viewBox="0 0 260 300" role="img" aria-label="מכשיר קשר חייכן">
-    <rect x="176" y="4" width="16" height="96" rx="8" fill="#1a2010"/><circle cx="184" cy="12" r="11" fill="#ff7a2b"/>
-    <g fill="none" stroke="#ff7a2b" stroke-width="6" stroke-linecap="round"><path class="wave" d="M208 0q12 14 0 28"/><path class="wave w2" d="M224-6q22 20 0 42"/><path class="wave" d="M160 0q-12 14 0 28"/><path class="wave w2" d="M144-6q-22 20 0 42"/></g>
-    <rect x="70" y="62" width="34" height="34" rx="6" fill="#1a2010"/>
-    <rect x="34" y="84" width="192" height="210" rx="28" fill="#1a2010"/><rect x="42" y="90" width="176" height="196" rx="22" fill="#7d8a52"/>
-    <rect x="22" y="140" width="16" height="66" rx="7" fill="#ff7a2b"/>
-    <rect x="58" y="106" width="144" height="80" rx="12" fill="#1a2010"/><rect x="65" y="113" width="130" height="66" rx="7" fill="#dce7a9"/>
-    <g fill="#1c2410"><rect class="eye" x="94" y="128" width="15" height="30" rx="7"/><rect class="eye" x="151" y="128" width="15" height="30" rx="7"/></g>
-    <rect x="78" y="200" width="104" height="66" rx="16" fill="#1a2010"/><rect class="mouth" x="94" y="212" width="72" height="42" rx="20" fill="#ff7a2b"/>
-  </svg>
+  <svg class="wavy" id="mascot" viewBox="0 0 326 150" aria-hidden="true"><rect class="b" x="6" y="70" width="7" height="10" rx="3.5" fill="#2346ff" style="animation-delay:0.00s"/><rect class="b" x="19" y="66" width="7" height="18" rx="3.5" fill="#2346ff" style="animation-delay:0.37s"/><rect class="b" x="32" y="60" width="7" height="30" rx="3.5" fill="#00b8d9" style="animation-delay:0.74s"/><rect class="b" x="45" y="64" width="7" height="22" rx="3.5" fill="#2346ff" style="animation-delay:0.21s"/><rect class="b" x="58" y="53" width="7" height="44" rx="3.5" fill="#2346ff" style="animation-delay:0.58s"/><rect class="b" x="71" y="43" width="7" height="64" rx="3.5" fill="#2346ff" style="animation-delay:0.05s"/><rect class="b" x="84" y="55" width="7" height="40" rx="3.5" fill="#00b8d9" style="animation-delay:0.42s"/><rect class="b" x="97" y="36" width="7" height="78" rx="3.5" fill="#2346ff" style="animation-delay:0.79s"/><rect class="b" x="110" y="23" width="7" height="104" rx="3.5" fill="#2346ff" style="animation-delay:0.26s"/><rect class="b" x="123" y="40" width="7" height="70" rx="3.5" fill="#2346ff" style="animation-delay:0.63s"/><rect class="b" x="136" y="15" width="7" height="120" rx="3.5" fill="#00b8d9" style="animation-delay:0.10s"/><rect class="b" x="149" y="31" width="7" height="88" rx="3.5" fill="#2346ff" style="animation-delay:0.47s"/><rect class="b" x="162" y="9" width="7" height="132" rx="3.5" fill="#2346ff" style="animation-delay:0.84s"/><rect class="b" x="175" y="27" width="7" height="96" rx="3.5" fill="#2346ff" style="animation-delay:0.31s"/><rect class="b" x="188" y="15" width="7" height="120" rx="3.5" fill="#00b8d9" style="animation-delay:0.68s"/><rect class="b" x="201" y="40" width="7" height="70" rx="3.5" fill="#2346ff" style="animation-delay:0.15s"/><rect class="b" x="214" y="23" width="7" height="104" rx="3.5" fill="#2346ff" style="animation-delay:0.52s"/><rect class="b" x="227" y="36" width="7" height="78" rx="3.5" fill="#2346ff" style="animation-delay:0.89s"/><rect class="b" x="240" y="55" width="7" height="40" rx="3.5" fill="#00b8d9" style="animation-delay:0.36s"/><rect class="b" x="253" y="43" width="7" height="64" rx="3.5" fill="#2346ff" style="animation-delay:0.73s"/><rect class="b" x="266" y="53" width="7" height="44" rx="3.5" fill="#2346ff" style="animation-delay:0.20s"/><rect class="b" x="279" y="64" width="7" height="22" rx="3.5" fill="#2346ff" style="animation-delay:0.57s"/><rect class="b" x="292" y="60" width="7" height="30" rx="3.5" fill="#00b8d9" style="animation-delay:0.04s"/><rect class="b" x="305" y="66" width="7" height="18" rx="3.5" fill="#2346ff" style="animation-delay:0.41s"/><rect class="b" x="318" y="70" width="7" height="10" rx="3.5" fill="#2346ff" style="animation-delay:0.78s"/></svg>
   <h1>סקר משוב – אימון הקמה</h1>
   <p>2 דקות, אנונימי, בקול או בלחיצה</p>
   </div><div class="sheet">
@@ -64,11 +52,11 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:ma
 <style>
 #introCap{font-size:clamp(25px,7vw,34px);min-height:4.6em;display:grid;place-content:center}
 .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.nums>*{min-height:72px;border-radius:var(--r);border:2px solid var(--line);background:var(--card);color:var(--ink);font:400 31px/1 "Secular One",Arial,sans-serif;display:grid;place-content:center;padding:0}
+.nums>*{min-height:72px;border-radius:var(--r);border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 30px/1 Rubik,Arial,sans-serif;display:grid;place-content:center;padding:0}
 .nums .on,.opts .on{background:var(--hot);border-color:var(--hot);color:var(--hotink)}
 .bar{height:6px;background:var(--tile);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--hot);border-radius:3px;transition:width .3s}
 #introShow{min-height:72px}
-.lcdline{background:var(--card);color:var(--ink);border-radius:var(--r);padding:16px;font-size:24px;font-weight:700}
+.lcdline{background:var(--bg);color:var(--ink);border-radius:var(--r);padding:16px;font-size:24px;font-weight:700}
 </style>
 <main class="app" id="intro" hidden>
   <div class="field hero">
@@ -81,36 +69,35 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:ma
 
 <style>
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px}
-.top button{background:none;border:0;min-height:48px;padding:0;display:flex;align-items:center;gap:4px;font-weight:600;font-size:16px;white-space:nowrap;color:var(--fieldsoft)}#swap{justify-self:end}#qCount{font-weight:700;white-space:nowrap}
-.meta{display:flex;justify-content:space-between;gap:8px;color:var(--fieldsoft);font-size:14px;margin:4px 0 14px}
-#qPart{margin:0 0 4px;color:var(--fieldsoft);font-size:15px}
+.top button{background:none;border:0;min-height:48px;padding:0;display:flex;align-items:center;gap:4px;font-weight:600;font-size:16px;white-space:nowrap;color:var(--soft)}#swap{justify-self:end}#qCount{font-weight:700;white-space:nowrap}
+.meta{color:var(--soft);font-size:14px;margin:4px 0 14px}
 #qTitle{font-size:clamp(26px,7.400vw,34px)}
 .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}.topics:empty{display:none}
-.topics span{background:var(--tile);border-radius:10px;min-height:46px;padding:5px 4px;display:grid;place-content:center;text-align:center;font-weight:600;font-size:15px;line-height:1.15}
-.topics.low span{min-height:38px;padding-block:2px}.topics b{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--fieldsoft);margin-top:4px}.topics b:first-child{margin-top:0}
+.topics span,.topics button{background:var(--tile);border-radius:10px;min-height:46px;padding:5px 4px;display:grid;place-content:center;text-align:center;font-weight:600;font-size:15px;line-height:1.15}
+.topics.low button{border:1.5px solid #b9c4f5;color:var(--hot);min-height:44px;padding-block:2px}.topics b{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--soft);margin-top:4px}.topics b:first-child{margin-top:0}
 #ask .sheet{flex:1;padding-bottom:0}
 #qAnswer,.field .q{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 .on{background:var(--hot)!important;border-color:var(--hot)!important;color:var(--hotink)!important}
 .ends{display:flex;justify-content:space-between;color:var(--soft);font-size:15px;margin-top:6px}
 .opts{display:grid;gap:10px}.opts .btn{font-size:23px;min-height:72px}
-details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--fieldsoft);text-decoration:underline;text-underline-offset:4px;font-size:16px}details p{margin:0;font-size:16px}
-#ask textarea{display:block;width:100%;min-height:74px;height:74px;border-radius:var(--r);border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:21px;font-weight:600;line-height:1.35;resize:none}
+details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--soft);text-decoration:underline;text-underline-offset:4px;font-size:16px}details p{margin:0;font-size:16px}
+#ask textarea{display:block;width:100%;min-height:96px;height:96px;border-radius:var(--r);border:2px solid var(--line);background:var(--bg);padding:12px 14px;font-size:21px;font-weight:600;line-height:1.35;resize:none}
 #ask textarea::placeholder{color:var(--soft);font-weight:400;font-size:18px;opacity:1}
 .acts{display:grid;gap:10px}.acts .two .btn{min-height:52px;font-size:17px;padding:6px}
-#dock{margin:auto -16px 0;padding:12px 16px 16px;background:var(--card);border-top:1px solid #d3d9c3;position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:14px;align-items:center}
+#dock{margin:auto -16px 0;padding:12px 16px 16px;background:var(--bg);border-top:1px solid var(--hair);position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:14px;align-items:center}
 #lcdState{font-size:16px;font-weight:600;color:var(--soft);line-height:1.3}
 #lcdText{font-size:28px;font-weight:700;line-height:1.2;max-height:3.600em;overflow:auto;overflow-wrap:anywhere}#dock.text #lcdText{display:none}
-#mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--field);color:#fff;display:grid;place-content:center}#mic .ic{width:34px;height:34px}
-#dock.live #mic{background:var(--hot);color:var(--hotink);animation:pulse 1.300s infinite}#dock.live #lcdState{color:var(--ink)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #ff7a2b99}100%{box-shadow:0 0 0 18px #ff7a2b00}}
-#note{background:#fff;color:var(--ink);border:2px solid var(--hot);border-radius:var(--r);padding:12px 14px;margin:0;font-size:16px}
+#mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--hot);color:#fff;display:grid;place-content:center}#mic .ic{width:34px;height:34px}
+#dock.live #mic{background:var(--rec);animation:pulse 1.300s infinite}#dock.live #lcdState{color:var(--ink)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #e0194b80}100%{box-shadow:0 0 0 18px #e0194b00}}
+#note{background:var(--tile);border:0;border-radius:var(--r);padding:12px 14px;margin:0;font-size:16px}
 </style>
 <main class="app" id="ask" hidden>
   <div class="field">
     <div class="top"><button id="back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span id="backT"></span></button><span id="qCount"></span><button id="swap"></button></div>
     <div class="bar" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100"><i id="qBar"></i></div>
-    <div class="meta"><span id="qPct"></span><span id="qCheer"></span><span id="qLeft"></span></div>
-    <div class="q" id="qBox"><p id="qPart"></p>
+    <div class="meta"><span id="qLeft"></span></div>
+    <div class="q" id="qBox">
     <h2 id="qTitle" tabindex="-1"></h2>
     <div class="topics" id="qTopics"></div>
     <details id="qMore"><summary>מה בדיוק נכלל בשאלה?</summary><p id="qDesc"></p></details></div>
@@ -126,15 +113,15 @@ details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;g
 </main>
 
 <style>
-#sum h2{font-size:34px}#sum .field p{margin:4px 0 0;color:var(--fieldsoft)}#sum .sheet{flex:1;padding:8px 16px 0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid #d3d9c3;padding:10px 0;min-height:52px;font-weight:600}
-.row b{font:400 20px/1 "Secular One",Arial,sans-serif;background:var(--field);color:#fff;border-radius:10px;padding:8px 12px;min-width:42px;text-align:center}.row b.no{background:none;color:var(--soft);padding-inline:0;font-size:16px}
+#sum h2{font-size:34px}#sum .field p{margin:4px 0 0;color:var(--soft)}#sum .sheet{flex:1;padding:8px 16px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--hair);padding:10px 0;min-height:52px;font-weight:600}
+.row b{font:600 18px/1 Rubik,Arial,sans-serif;background:var(--tile);color:var(--hot);border-radius:12px;padding:9px 12px;min-width:42px;text-align:center}.row b.no{background:none;color:var(--soft);padding-inline:0;font-size:16px}
 .row em{grid-column:1/-1;font-style:normal;font-weight:400;color:var(--soft);overflow-wrap:anywhere}
-.send{position:sticky;bottom:0;background:var(--card);border-top:1px solid #d3d9c3;margin:auto -16px 0;padding:12px 16px 16px;display:grid;gap:6px;text-align:center}
+.send{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--hair);margin:auto -16px 0;padding:12px 16px 16px;display:grid;gap:6px;text-align:center}
 .send span:empty{display:none}.send .btn{width:100%;min-height:68px;font-size:25px;display:grid;place-content:center;text-decoration:none}
 .send .btn:disabled{opacity:.5;cursor:default}
-#done h2{font-size:44px}#done p{margin:0;font-size:19px;color:var(--fieldsoft)}
-#payload{text-align:start;background:var(--sheet);color:var(--ink);padding:14px;border-radius:var(--r);white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Assistant,Arial,sans-serif;margin:0}
+#done h2{font-size:44px}#done p{margin:0;font-size:19px;color:var(--soft)}
+#payload{text-align:start;background:var(--tile);color:var(--ink);padding:14px;border-radius:var(--r);white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Rubik,Arial,sans-serif;margin:0}
 </style>
 <main class="app" id="sum" hidden>
   <div class="field"><h2>זה מה שמילאנו</h2><p>לחיצה על שורה פותחת אותה לתיקון.</p></div><div class="sheet">
@@ -194,7 +181,7 @@ const FAR=MIS({1:'אחות אחרת החת אחי',2:'שמיים שתייה שת
 function parseRate(raw){
   let s=clean(raw); if(!s) return {no:'none'};
   // הד של ההקראה, שעה במקום מספר, וספרה שהוכפלה (44)
-  s=s.replace(/(^| )(מ?(אחת|אחד|1|ל?1) ?(עד|-|–) ?ה?(חמש|5)|1-5)(?= |$)/g,' ').replace(/(^| )איזה ציון(?= |$)/g,' ').replace(/(^| )([1-5]) 00(?= |$)/g,'$1$2').replace(/(^| )([1-5])\2+(?= |$)/g,'$1$2').replace(/(^| )(שתי|2) ים(?= |$)/g,'$1שתיים').trim();
+  s=s.replace(/(^| )(מ?(אחת|אחד|1|ל?1) ?(עד|-|–) ?ה?(חמש|5)|1-5)(?= |$)/g,' ').replace(/(^| )(איזה )?ציון(?= |$)/g,' ').replace(/(^| )([1-5]) 00(?= |$)/g,'$1$2').replace(/(^| )([1-5])\2+(?= |$)/g,'$1$2').replace(/(^| )(שתי|2) ים(?= |$)/g,'$1שתיים').trim();
   if(!s) return {no:'none'};
   if(/^(מצוין|מצויין)$/.test(s)) return {v:5};
   if(/^נמוך מאוד$/.test(s)) return {v:1};
@@ -239,7 +226,7 @@ const canSay=()=>!!synth&&(!voices.length||voices.some(v=>/^(he|iw)/i.test(v.lan
 function say(text){
   if(!canSay()) return Promise.resolve(false);
   return new Promise(res=>{
-    const u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1.05;
+    const u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1.15;
     const v=voices.find(v=>/^(he|iw)/i.test(v.lang)); if(v) u.voice=v;
     let started=false, end=ok=>{clearTimeout(a);clearTimeout(b);res(ok)};
     u.onstart=()=>{started=true}; u.onend=()=>end(true); u.onerror=()=>end(false); say.keep=u;
@@ -251,7 +238,8 @@ function say(text){
 /* ---------- הקשבה ---------- */
 let rec=null, silent=0, misses=0, last='', guess=0;
 function hush(){turn++; SP=''; if(synth) synth.cancel(); if(rec){const r=rec;rec=null;r.dead=true;try{r.abort()}catch{}} $('dock').classList.remove('live')}
-const lcd=(st,tx)=>{$('lcdState').textContent=st; if(tx!==undefined){$('lcdText').textContent=tx;$('lcdText').scrollTop=1e5}};
+const lab=()=>{const t=$('txt'),b=$('qAnswer').querySelector('[data-save]');if(!t||!b)return;const has=!!t.value.trim();b.textContent=has?'שמור והמשך':fromSum?'השאר ריק':'דלג — אין הערות';const d=$('qAnswer').querySelector('[data-redo]');if(d)d.hidden=!has};
+const lcd=(st,tx)=>{lab();$('lcdState').textContent=st; if(tx!==undefined){$('lcdText').textContent=tx;$('lcdText').scrollTop=1e5}};
 function hear(q,onText,onLive){
   // מחזיר {alts,err}; הטקסט החי מגיע ל-onText
   return new Promise(res=>{
@@ -289,27 +277,28 @@ const face=(box,talk)=>{const c=$('mascot').cloneNode(true);c.removeAttribute('i
 const left=()=>{const s=Q.slice(S.i).reduce((n,q)=>n+(q.y==='text'?8:6),0);return s>75?'נשארו כ-2 דקות':s>40?'נשארה כדקה':'נשארה פחות מדקה'};
 const CHEER={2:'פתחת חזק',5:'יופי, ממשיכים',9:'חצי מאחוריך',13:'עוד קצת',16:'ישורת אחרונה',17:'שאלה אחרונה'};
 function draw(){
-  const q=Q[S.i], v=S.a[q.k], voice=S.mode==='voice', pct=Math.round(S.i/N*100);
+  const q=Q[S.i], v=S.a[q.k], voice=S.mode==='voice', pct=Math.round((S.i+1)/N*100);
   $('note').hidden=true; $('dock').hidden=!voice; $('swap').textContent=voice?'ללחיצה':'לקול'; $('swap').setAttribute('aria-label',voice?'עבור ללחיצה':'עבור לקול'); $('dock').classList.toggle('text',q.y==='text'); $('qTopics').classList.toggle('low',q.y==='text');
   for(const x of ['qBox','qAnswer']){const e=$(x);e.style.animation='none';void e.offsetWidth;e.style.animation=''}
   $('back').style.visibility=S.i||fromSum?'visible':'hidden'; $('backT').textContent=fromSum?'לסיכום':'הקודמת';
-  $('qCount').textContent=`שאלה ${S.i+1} מתוך ${N}`; $('qBar').style.width=pct+'%'; $('qBar').parentNode.setAttribute('aria-valuenow',pct);
-  $('qPct').textContent=pct+'%'; $('qCheer').textContent=CHEER[S.i]||''; $('qLeft').textContent=left();
-  $('qPart').textContent=P[q.p]; $('qTitle').textContent=q.t;
+  $('qCount').textContent=`${S.i+1} מתוך ${N}`; $('qBar').style.width=pct+'%'; $('qBar').parentNode.setAttribute('aria-valuenow',pct);
+  $('qLeft').textContent=CHEER[S.i]||left();
+  $('qTitle').textContent=q.t;
   const g=q.g||(q.y==='text'&&Q[S.i-1].g)||[];
-  $('qTopics').innerHTML=g.map(x=>x[0]==='#'?`<b>${x.slice(1)}</b>`:`<span>${x}</span>`).join('');
+  $('qTopics').innerHTML=g.map(x=>x[0]==='#'?`<b>${x.slice(1)}</b>`:q.y==='text'?`<button data-topic="${x}">${x}</button>`:`<span>${x}</span>`).join('');
   $('qMore').hidden=!q.d; $('qMore').open=false; $('qDesc').textContent=q.d||'';
-  const skip=fromSum?'השאר ריק':q.y==='text'?'דלג — אין הערות':'דלג';
+  const skip=fromSum?'השאר ריק':'דלג';
   let h='';
   if(q.y==='rate') h=`<div class="nums">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${v==n?'on':''}" aria-pressed="${v==n}">${n}</button>`).join('')}</div><div class="ends"><span>1 נמוך מאוד</span><span>5 מצוין</span></div>`+(q.r?'':`<button class="link" data-skip style="display:block;margin:6px auto 0">${skip}</button>`);
   if(q.y==='pick') h=`<div class="opts">${q.o.map(o=>`<button class="btn ${v===o?'on':''}" aria-pressed="${v===o}" data-v="${o}">${o}</button>`).join('')}</div>`;
-  if(q.y==='text') h=`<div class="acts"><textarea id="txt" maxlength="500" aria-label="${esc(q.t)}" placeholder="${voice?'מה שתגיד ייכתב כאן':'משפט קצר מספיק'}">${esc(v||'')}</textarea><button class="btn hot" data-save>שמור והמשך</button><div class="${voice?'two':''}">${voice?'<button class="btn" data-redo>הקלט מחדש</button>':''}<button class="btn" data-skip style="width:100%">${skip}</button></div></div>`;;
+  if(q.y==='text') h=`<div class="acts"><textarea id="txt" maxlength="500" aria-label="${esc(q.t)}" placeholder="${voice?'דבר חופשי, או לחץ על נושא':'משפט קצר, או לחץ על נושא'}">${esc(v||'')}</textarea><button class="btn hot" data-save></button>${voice?'<button class="link" data-redo hidden>הקלט מחדש</button>':''}</div>`;;
   $('qAnswer').innerHTML=h; lcd('',''); scrollTo(0,0);
 }
 let busy=false;
+const bare=v=>v.trim().replace(/(^|\. )[^.:]{1,24}:$/,'').trim(); // נושא שנבחר בלי תוכן לא נשמר
 async function answer(v,pre){
   if(busy) return; busy=true; hush();
-  const q=Q[S.i]; S.a[q.k]=v; save();
+  const q=Q[S.i]; if(q.y==='text') v=bare(v); S.a[q.k]=v; save();
   if(v&&q.y!=='text') for(const b of $('qAnswer').querySelectorAll('[data-v]')){const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
   if(S.mode==='voice'&&q.y!=='text'&&v) lcd('נרשם',String(v));
   await wait(v&&q.y!=='text'?(S.mode==='voice'?450:220):0); busy=false;
@@ -320,8 +309,8 @@ function goBack(){hush(); if(fromSum) return summary(); if(S.i){S.i--;save();dra
 function spoken(q){ // [שאלה, המשך שיש בו מספרים או אפשרויות]
   const t=q.s||q.t;
   if(q.y==='pick') return [t,`${q.o.slice(0,-1).join(', ')}, או ${q.o.at(-1)}?`];
-  if(q.y==='rate') return S.i===2?[`${t}. תן ציון מספרי.`,'אחת זה נמוך מאוד, חמש זה מצוין.']:[`${t}. איזה ציון?`];
-  return [S.i===3?`${t}. אמור משפט קצר, ובסוף אמור: סיימתי. אין הערות? אמור דלג.`:t];
+  if(q.y==='rate') return S.i===2?[`${t}. תן ציון מספרי.`,'אחת זה נמוך מאוד, חמש זה מצוין.']:[`${t}. ציון?`];
+  return [S.i===3?'יש הערות? דבר חופשי, ובסוף אמור: סיימתי. או אמור: דלג.':/^הערות/.test(t)?'יש הערות?':t];
 }
 async function ask(pre){
   hush(); silent=0; misses=0; last=''; guess=0; const me=turn,q=Q[S.i],[A,B]=spoken(q); $('mic').setAttribute('aria-label','דלג על ההקראה ודבר');
@@ -399,7 +388,11 @@ $('qAnswer').addEventListener('click',e=>{const b=e.target.closest('button');if(
   else if('save' in b.dataset) answer($('txt').value.trim());
   else if('more' in b.dataset) listen(true);
   else if('redo' in b.dataset){$('txt').value='';listen()}});
-$('qAnswer').addEventListener('input',e=>{if(e.target.id==='txt'){S.a[Q[S.i].k]=e.target.value;save()}});
+// נושא בלחיצה: פותח את ההערה בשם הנושא
+$('qTopics').addEventListener('click',e=>{const b=e.target.closest('[data-topic]'),t=$('txt');if(!b||!t)return;hush();
+  const v=bare(t.value);t.value=((v?v.replace(/[.\s]+$/,'')+'. ':'')+b.dataset.topic+': ').slice(0,500);S.a[Q[S.i].k]=t.value;save();lab();
+  if(S.mode==='voice')listen(true);else{t.focus();t.setSelectionRange(1e4,1e4)}});
+$('qAnswer').addEventListener('input',e=>{if(e.target.id==='txt'){S.a[Q[S.i].k]=e.target.value;save();lab()}});
 $('qAnswer').addEventListener('focusin',e=>{if(e.target.id==='txt'&&S.mode==='voice'){hush();lcd('עריכה ידנית','')}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('ask').hidden&&S.mode==='voice'){hush();lcd('עצרנו. לחץ על המיקרופון כדי להמשיך','')}});
 
